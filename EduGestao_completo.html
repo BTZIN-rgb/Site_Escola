@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduGestão — Portal Acadêmico</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js para gráficos de desempenho -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Container de Notificações (Toasts) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Tela de Carregamento Inicial -->
+    <div id="loading-screen" class="fixed inset-0 bg-slate-900/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center text-white transition-opacity duration-300">
+        <div class="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p class="font-display font-semibold text-lg tracking-wide">Conectando ao EduGestão...</p>
+        <p class="text-slate-400 text-sm mt-1">Sincronizando dados acadêmicos</p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TELA 1: AUTENTICAÇÃO (LOGIN & CADASTRO)                               -->
+    <!-- ===================================================================== -->
+    <main id="auth-view" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-96 h-96 bg-brand-500/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
+
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden z-10 fade-in">
+            
+            <!-- Coluna Esquerda: Branding & Demonstração Rápida -->
+            <div class="lg:col-span-5 bg-gradient-to-br from-brand-700 via-brand-800 to-slate-900 p-8 sm:p-10 text-white flex flex-col justify-between relative">
+                <div>
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-inner">
+                            <i data-lucide="graduation-cap" class="w-6 h-6 text-emerald-300"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-display font-bold text-2xl tracking-tight">EduGestão</h1>
+                            <span class="text-xs text-brand-200 font-medium tracking-wider uppercase">Portal Acadêmico</span>
+                        </div>
+                    </div>
+
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl leading-tight mb-4">
+                        Conectando professores e alunos com transparência.
+                    </h2>
+                    <p class="text-brand-100/90 text-sm leading-relaxed mb-8">
+                        Acompanhe o desempenho escolar em tempo real. Professores lançam notas e frequências com facilidade; alunos consultam seu boletim e calendário de presenças.
+                    </p>
+
+                    <div class="space-y-3 text-sm text-brand-100 mb-8">
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <span>Cálculo automático de médias e frequência</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <span>Calendário visual com presenças (verde) e faltas (vermelho)</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                            </div>
+                            <span>Boletim interativo com gráficos por disciplina</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões de Acesso Rápido Demo -->
+                <div class="pt-6 border-t border-white/15">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-brand-200 mb-3 flex items-center gap-1.5">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-300"></i>
+                        Testar agora sem criar conta:
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                        <button type="button" onclick="quickDemoLogin('teacher')" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition flex items-center justify-between group">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="book-open-check" class="w-4 h-4 text-emerald-300"></i>
+                                Demo Professor
+                            </span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 opacity-70 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                        <button type="button" onclick="quickDemoLogin('student')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-100 text-sm font-medium transition flex items-center justify-between group">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="user-check" class="w-4 h-4 text-emerald-300"></i>
+                                Demo Aluno
+                            </span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 opacity-70 group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Formulários de Login e Cadastro -->
+            <div class="lg:col-span-7 p-8 sm:p-10 lg:p-12 flex flex-col justify-center bg-white">
+                <div class="flex p-1 bg-slate-100 rounded-2xl mb-8 max-w-md mx-auto w-full">
+                    <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-semibold rounded-xl bg-white text-brand-700 shadow-sm transition-all">
+                        Entrar na Conta
+                    </button>
+                    <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition-all">
+                        Criar Cadastro
+                    </button>
+                </div>
+
+                <!-- FORMULÁRIO DE LOGIN -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5 max-w-md mx-auto w-full fade-in">
+                    <div>
+                        <h3 class="font-display font-bold text-2xl text-slate-900">Bem-vindo de volta!</h3>
+                        <p class="text-slate-500 text-sm mt-1">Insira seu e-mail e senha para acessar o portal.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">E-mail Institucional ou Pessoal</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="email" id="login-email" required placeholder="exemplo@escola.com.br" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Senha</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-login-submit" class="w-full py-3.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
+                        <span>Acessar Portal</span>
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- FORMULÁRIO DE CADASTRO -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4 max-w-md mx-auto w-full fade-in">
+                    <div>
+                        <h3 class="font-display font-bold text-2xl text-slate-900">Criar nova conta</h3>
+                        <p class="text-slate-500 text-sm mt-1">Escolha seu perfil e preencha seus dados abaixo.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Eu sou:</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="reg-role" value="student" checked onchange="toggleStudentFields()" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50/60 hover:bg-slate-50 transition flex flex-col items-center text-center gap-1.5">
+                                    <i data-lucide="backpack" class="w-6 h-6 text-brand-600"></i>
+                                    <span class="font-semibold text-sm text-slate-800">Aluno(a)</span>
+                                    <span class="text-[11px] text-slate-500">Ver notas e faltas</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="reg-role" value="teacher" onchange="toggleStudentFields()" class="peer sr-only">
+                                <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/60 hover:bg-slate-50 transition flex flex-col items-center text-center gap-1.5">
+                                    <i data-lucide="presentation" class="w-6 h-6 text-emerald-600"></i>
+                                    <span class="font-semibold text-sm text-slate-800">Professor(a)</span>
+                                    <span class="text-[11px] text-slate-500">Lançar notas e faltas</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Nome Completo</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="reg-name" required placeholder="Ex: Ana Beatriz Silva" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div id="student-extra-fields" class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Turma</label>
+                            <select id="reg-class" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                                <option value="1º Ano A">1º Ano A</option>
+                                <option value="2º Ano A">2º Ano A</option>
+                                <option value="3º Ano A" selected>3º Ano A</option>
+                                <option value="9º Ano B">9º Ano B</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-1">Matrícula (Opcional)</label>
+                            <input type="text" id="reg-enrollment" placeholder="Ex: 2026045" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">E-mail</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="email" id="reg-email" required placeholder="seu.email@escola.com.br" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Senha (mínimo 6 caracteres)</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="reg-password" required minlength="6" placeholder="Crie uma senha segura" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-register-submit" class="w-full py-3.5 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2 mt-2">
+                        <span>Finalizar Cadastro</span>
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TELA 2: DASHBOARD LOGADO (CABEÇALHO + CONTEÚDO DINÂMICO)              -->
+    <!-- ===================================================================== -->
+    <div id="app-view" class="hidden flex-1 flex flex-col">
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-600/20">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    </div>
+                    <span class="font-display font-bold text-xl text-slate-900 tracking-tight">EduGestão</span>
+                    <span id="header-role-badge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-100 text-brand-800">
+                        Perfil
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <div class="text-right hidden md:block">
+                        <p id="header-user-name" class="text-sm font-semibold text-slate-800 leading-none">Usuário</p>
+                        <p id="header-user-email" class="text-xs text-slate-500 mt-1">email@escola.com</p>
+                    </div>
+                    <div id="header-avatar" class="w-9 h-9 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center text-sm border border-brand-200">
+                        U
+                    </div>
+                    <button onclick="handleLogout()" class="p-2 sm:px-3.5 sm:py-2 rounded-xl text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition flex items-center gap-2 text-sm font-medium" title="Sair da conta">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Sair</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- VISÃO DO PROFESSOR (LANÇAMENTO E GESTÃO DE NOTAS E FALTAS)        -->
+        <!-- ================================================================= -->
+        <section id="teacher-dashboard" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8 fade-in">
+            <div class="bg-gradient-to-r from-brand-800 via-brand-700 to-indigo-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-medium text-brand-100 mb-3">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-300"></i>
+                        Área Docente • Acesso Completo
+                    </div>
+                    <h1 class="font-display font-bold text-2xl sm:text-3xl">Olá, Prof. <span id="teacher-welcome-name">Docente</span>!</h1>
+                    <p class="text-brand-100 text-sm sm:text-base mt-1 max-w-2xl">
+                        Gerencie as avaliações bimestrais, lance faltas no calendário e acompanhe o rendimento dos alunos.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3 shrink-0">
+                    <button onclick="openGradeModal()" class="px-5 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-2xl shadow-lg shadow-emerald-950/30 transition flex items-center gap-2 text-sm">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                        <span>Lançar Nota / Falta</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cards de Resumo da Turma -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Alunos Cadastrados</p>
+                        <h3 id="stat-total-students" class="font-display font-bold text-2xl text-slate-900 mt-0.5">0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Média Geral</p>
+                        <h3 id="stat-class-avg" class="font-display font-bold text-2xl text-slate-900 mt-0.5">0.0</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="calendar-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Frequência Média</p>
+                        <h3 id="stat-class-attendance" class="font-display font-bold text-2xl text-slate-900 mt-0.5">100%</h3>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Lançamentos</p>
+                        <h3 id="stat-total-records" class="font-display font-bold text-2xl text-slate-900 mt-0.5">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Filtros e Tabela de Lançamentos -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-display font-bold text-lg text-slate-900">Diário de Classe — Notas e Frequência</h2>
+                        <p class="text-sm text-slate-500">Clique no botão de calendário nas faltas para abrir o controle visual de dias presentes e ausentes.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="teacher-search" oninput="renderTeacherTable()" placeholder="Buscar aluno ou e-mail..." class="w-full sm:w-64 pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                        </div>
+
+                        <select id="teacher-subject-filter" onchange="renderTeacherTable()" class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="ALL">Todas as Disciplinas</option>
+                            <option value="Matemática">Matemática</option>
+                            <option value="Português">Português</option>
+                            <option value="História">História</option>
+                            <option value="Ciências">Ciências</option>
+                            <option value="Geografia">Geografia</option>
+                            <option value="Inglês">Inglês</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-6">Aluno(a)</th>
+                                <th class="py-3.5 px-4">Disciplina</th>
+                                <th class="py-3.5 px-3 text-center">1º Bim</th>
+                                <th class="py-3.5 px-3 text-center">2º Bim</th>
+                                <th class="py-3.5 px-3 text-center">3º Bim</th>
+                                <th class="py-3.5 px-3 text-center">4º Bim</th>
+                                <th class="py-3.5 px-4 text-center">Média</th>
+                                <th class="py-3.5 px-4 text-center">Faltas / Calendário</th>
+                                <th class="py-3.5 px-4 text-center">Situação</th>
+                                <th class="py-3.5 px-6 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Preenchido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="teacher-empty-state" class="hidden py-12 px-4 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="folder-open" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-semibold text-slate-800">Nenhum registro encontrado</h3>
+                    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Não há notas lançadas para este filtro ou ainda não existem lançamentos. Clique em "Lançar Nota / Falta" para começar.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VISÃO DO ALUNO (SOMENTE LEITURA — BOLETIM E GRÁFICOS)             -->
+        <!-- ================================================================= -->
+        <section id="student-dashboard" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8 fade-in">
+            <div class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-800 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-xs font-medium text-emerald-200 mb-3">
+                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                        Boletim Oficial • Modo Visualização
+                    </div>
+                    <h1 class="font-display font-bold text-2xl sm:text-3xl">Olá, <span id="student-welcome-name">Estudante</span>!</h1>
+                    <p class="text-slate-300 text-sm mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                        <span class="flex items-center gap-1.5"><i data-lucide="mail" class="w-4 h-4 text-brand-300"></i> <span id="student-info-email">aluno@escola.com</span></span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="users" class="w-4 h-4 text-brand-300"></i> Turma: <strong id="student-info-class" class="text-white">3º Ano A</strong></span>
+                    </p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center gap-4 shrink-0">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+                        <i data-lucide="trophy" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-300 uppercase tracking-wider font-medium">Status Geral</p>
+                        <p id="student-overall-status" class="font-display font-bold text-lg text-emerald-300">Regular</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards de Indicadores do Aluno -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Média Geral</span>
+                        <span class="p-2 rounded-xl bg-brand-50 text-brand-600"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                    </div>
+                    <h3 id="student-stat-avg" class="font-display font-bold text-3xl text-slate-900">0.0</h3>
+                    <p class="text-xs text-slate-500 mt-1">Média mínima para aprovação: 6.0</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Frequência</span>
+                        <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+                    </div>
+                    <h3 id="student-stat-freq" class="font-display font-bold text-3xl text-slate-900">100%</h3>
+                    <p class="text-xs text-slate-500 mt-1">Mínimo exigido: 75% de presença</p>
+                </div>
+
+                <!-- CARD TOTAL DE FALTAS COM BOTÃO PARA O CALENDÁRIO -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total de Faltas</span>
+                            <span class="p-2 rounded-xl bg-rose-50 text-rose-600"><i data-lucide="calendar-x" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 id="student-stat-absences" class="font-display font-bold text-3xl text-slate-900">0</h3>
+                            <button type="button" onclick="openAttendanceCalendarModal(null)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200/80 text-xs font-semibold transition shadow-sm" title="Abrir calendário visual de presenças e faltas">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                <span>Ver Calendário</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">Clique no calendário para ver os dias</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Disciplinas</span>
+                        <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600"><i data-lucide="book-open" class="w-4 h-4"></i></span>
+                    </div>
+                    <h3 id="student-stat-subjects" class="font-display font-bold text-3xl text-slate-900">0</h3>
+                    <p class="text-xs text-slate-500 mt-1">Matérias com notas lançadas</p>
+                </div>
+            </div>
+
+            <!-- Grid: Boletim Escolar + Gráfico de Desempenho -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-slate-900">Boletim Escolar Detalhado</h2>
+                            <p class="text-sm text-slate-500">Clique no ícone de calendário ao lado das faltas de cada matéria para ver as datas.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">
+                            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Somente Leitura
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-3.5 px-6">Disciplina</th>
+                                    <th class="py-3.5 px-3 text-center">1º Bim</th>
+                                    <th class="py-3.5 px-3 text-center">2º Bim</th>
+                                    <th class="py-3.5 px-3 text-center">3º Bim</th>
+                                    <th class="py-3.5 px-3 text-center">4º Bim</th>
+                                    <th class="py-3.5 px-4 text-center">Média</th>
+                                    <th class="py-3.5 px-4 text-center">Faltas / Dias</th>
+                                    <th class="py-3.5 px-6 text-right">Situação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="student-empty-state" class="hidden py-12 px-4 text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="clipboard-list" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-semibold text-slate-800">Nenhuma nota lançada ainda</h3>
+                        <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Assim que seus professores lançarem suas notas e faltas no sistema, elas aparecerão automaticamente aqui.</p>
+                    </div>
+                </div>
+
+                <!-- Gráfico Comparativo por Disciplina -->
+                <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 flex flex-col">
+                    <div class="mb-4">
+                        <h2 class="font-display font-bold text-lg text-slate-900">Desempenho por Matéria</h2>
+                        <p class="text-sm text-slate-500">Comparativo visual das suas médias finais.</p>
+                    </div>
+                    <div class="relative flex-1 min-h-[260px] flex items-center justify-center">
+                        <canvas id="student-grades-chart"></canvas>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Aprovado (≥ 6.0)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Recuperação</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Reprovado</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: LANÇAMENTO E EDIÇÃO DE NOTAS/FALTAS (APENAS PROFESSOR)       -->
+    <!-- ===================================================================== -->
+    <div id="grade-modal" class="hidden fixed inset-0 z-40 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-8">
+            <div class="px-6 py-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                        <i data-lucide="file-edit" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="modal-title" class="font-display font-bold text-lg text-slate-900">Lançar Notas e Frequência</h3>
+                        <p class="text-xs text-slate-500">Preencha as notas bimestrais e marque as datas de falta</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGradeModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="grade-form" onsubmit="saveGradeRecord(event)" class="p-6 space-y-5">
+                <input type="hidden" id="edit-record-id">
+
+                <!-- Seleção de Aluno -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Aluno Cadastrado</label>
+                        <select id="modal-student-select" onchange="onSelectStudentInModal()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="">-- Digitar e-mail manualmente --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Disciplina *</label>
+                        <select id="modal-subject" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="Matemática">Matemática</option>
+                            <option value="Português">Português</option>
+                            <option value="História">História</option>
+                            <option value="Ciências">Ciências</option>
+                            <option value="Geografia">Geografia</option>
+                            <option value="Inglês">Inglês</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nome do Aluno *</label>
+                        <input type="text" id="modal-student-name" required placeholder="Ex: Lucas Mendes" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">E-mail do Aluno *</label>
+                        <input type="email" id="modal-student-email" required placeholder="lucas@escola.com.br" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <!-- Notas dos 4 Bimestres -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Notas Bimestrais (0.0 a 10.0)</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <span class="block text-[11px] font-semibold text-slate-500 mb-1">1º Bimestre</span>
+                            <input type="number" id="modal-b1" step="0.1" min="0" max="10" placeholder="—" oninput="updateModalPreview()" class="w-full bg-white px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <span class="block text-[11px] font-semibold text-slate-500 mb-1">2º Bimestre</span>
+                            <input type="number" id="modal-b2" step="0.1" min="0" max="10" placeholder="—" oninput="updateModalPreview()" class="w-full bg-white px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <span class="block text-[11px] font-semibold text-slate-500 mb-1">3º Bimestre</span>
+                            <input type="number" id="modal-b3" step="0.1" min="0" max="10" placeholder="—" oninput="updateModalPreview()" class="w-full bg-white px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                            <span class="block text-[11px] font-semibold text-slate-500 mb-1">4º Bimestre</span>
+                            <input type="number" id="modal-b4" step="0.1" min="0" max="10" placeholder="—" oninput="updateModalPreview()" class="w-full bg-white px-2.5 py-1.5 border border-slate-200 rounded-lg text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Faltas + Integração com Calendário e Preview da Média -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-brand-50/70 p-4 rounded-2xl border border-brand-100">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Total de Faltas</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="modal-absences" min="0" max="200" value="0" required class="w-24 px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button type="button" onclick="openCalendarFromTeacherModal()" class="flex-1 py-2 px-3 bg-white hover:bg-brand-100 text-brand-700 border border-brand-200 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm" title="Marcar dias de falta no calendário">
+                                <i data-lucide="calendar-days" class="w-4 h-4 text-rose-500"></i>
+                                <span>Marcar no Calendário</span>
+                            </button>
+                        </div>
+                        <p id="modal-dates-count-hint" class="text-[11px] text-slate-500 mt-1.5">0 datas marcadas no calendário</p>
+                    </div>
+
+                    <div class="text-left sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-brand-200/60">
+                        <span class="text-xs font-medium text-slate-500 block">Média Calculada</span>
+                        <span id="modal-avg-preview" class="font-display font-bold text-2xl text-brand-700">0.0</span>
+                        <span id="modal-status-preview" class="block text-xs font-semibold text-emerald-600 mt-0.5">Aprovado</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeGradeModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition">
+                        Cancelar
+                    </button>
+                    <button type="submit" id="btn-save-grade" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-lg shadow-brand-600/20 transition flex items-center gap-2">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Salvar Lançamento</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CALENDÁRIO VISUAL DE FREQUÊNCIA (PRESENÇAS & FALTAS)         -->
+    <!-- ===================================================================== -->
+    <div id="attendance-calendar-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden fade-in my-6">
+            <!-- Cabeçalho do Modal de Calendário -->
+            <div class="px-6 py-5 bg-gradient-to-r from-slate-900 via-brand-900 to-slate-800 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center">
+                        <i data-lucide="calendar-days" class="w-6 h-6 text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-display font-bold text-lg leading-tight">Calendário de Frequência</h3>
+                            <span id="cal-mode-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-brand-100">
+                                Visualização
+                            </span>
+                        </div>
+                        <p id="cal-subtitle" class="text-xs text-slate-300 mt-0.5">Aluno • Disciplina</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAttendanceCalendarModal()" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/15 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <!-- Navegação de Mês e Resumo Rápido -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                    <!-- Botões Mês Anterior / Próximo -->
+                    <div class="flex items-center justify-between sm:justify-start gap-2">
+                        <button type="button" onclick="navigateCalendarMonth(-1)" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm transition" title="Mês anterior">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <span id="cal-month-year-title" class="font-display font-bold text-base text-slate-900 min-w-[160px] text-center">
+                            Novembro 2026
+                        </span>
+                        <button type="button" onclick="navigateCalendarMonth(1)" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-sm transition" title="Próximo mês">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Mini Resumo do Mês -->
+                    <div class="flex items-center justify-around sm:justify-end gap-4 text-xs">
+                        <div class="text-center">
+                            <span class="block text-slate-400 font-medium">Presenças</span>
+                            <span id="cal-month-present-count" class="font-display font-bold text-base text-emerald-600">0</span>
+                        </div>
+                        <div class="h-6 w-px bg-slate-200"></div>
+                        <div class="text-center">
+                            <span class="block text-slate-400 font-medium">Faltas (Mês)</span>
+                            <span id="cal-month-absent-count" class="font-display font-bold text-base text-red-600">0</span>
+                        </div>
+                        <div class="h-6 w-px bg-slate-200"></div>
+                        <div class="text-center">
+                            <span class="block text-slate-400 font-medium">Frequência</span>
+                            <span id="cal-month-freq-pct" class="font-display font-bold text-base text-brand-700">100%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aviso de Interação para Professor -->
+                <div id="cal-teacher-instruction" class="hidden bg-amber-50 border border-amber-200/80 rounded-xl p-3 flex items-center gap-2.5 text-xs text-amber-800">
+                    <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                    <span><strong>Modo Edição Docente:</strong> Clique em qualquer dia letivo abaixo para alternar entre <strong class="text-emerald-700">Presença (Verde)</strong> e <strong class="text-red-600">Falta (Vermelho)</strong>.</span>
+                </div>
+
+                <!-- Grade do Calendário -->
+                <div>
+                    <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                        <div class="text-rose-400">Dom</div>
+                        <div>Seg</div>
+                        <div>Ter</div>
+                        <div>Qua</div>
+                        <div>Qui</div>
+                        <div>Sex</div>
+                        <div class="text-rose-400">Sáb</div>
+                    </div>
+                    <div id="cal-days-grid" class="grid grid-cols-7 gap-2">
+                        <!-- Dias renderizados via JS -->
+                    </div>
+                </div>
+
+                <!-- Legenda Clara -->
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-5 text-xs font-medium text-slate-600">
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-emerald-500 inline-block shadow-sm"></span>
+                            <span>Círculo Verde = <strong>Presença</strong></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-red-500 inline-block shadow-sm"></span>
+                            <span>Círculo Vermelho = <strong>Falta</strong></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-slate-100 border border-slate-200 inline-block"></span>
+                            <span>Fim de semana / Não letivo</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeAttendanceCalendarModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                            Concluir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT PRINCIPAL (FIREBASE AUTH + FIRESTORE + LÓGICA DO APP)          -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, 
+            signInAnonymously,
+            signInWithCustomToken,
+            onAuthStateChanged, 
+            signOut 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc, 
+            collection, 
+            onSnapshot, 
+            addDoc, 
+            updateDoc, 
+            deleteDoc,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuração do Firebase fornecida pelo ambiente
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'edugestao-school-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let app = null;
+        let auth = null;
+        let db = null;
+
+        if (firebaseConfig) {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        }
+
+        // Estado Global da Aplicação
+        const state = {
+            currentUser: null,       // Objeto de usuário autenticado
+            userProfile: null,       // { name, email, role, className }
+            isDemoMode: false,       // Indica se está usando modo demo local/simulado
+            allStudents: [],         // Lista de alunos cadastrados
+            gradeRecords: [],        // Registros de notas e faltas (com absenceDates: ['YYYY-MM-DD'])
+            unsubscribeGrades: null,
+            unsubscribeUsers: null,
+            studentChart: null,
+            // Estado do Modal de Edição do Professor
+            modalTempAbsenceDates: [],
+            // Estado do Modal de Calendário Visual
+            calendarContext: {
+                isOpen: false,
+                mode: 'view',        // 'view' (aluno ou visualização rápida) | 'edit' (professor editando)
+                recordId: null,      // ID do registro específico ou null (para visão consolidada do aluno)
+                studentName: '',
+                subjectName: '',
+                absenceDates: [],    // Array de strings 'YYYY-MM-DD'
+                year: 2026,
+                month: 10            // 0-indexed (10 = Novembro, para mostrar histórico recente rico)
+            }
+        };
+
+        const MONTH_NAMES_PT = [
+            'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+            'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const today = new Date();
+        const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+        const parseDate = (key) => { const [y,m,d] = key.split('-').map(Number); return new Date(y,m-1,d); };
+        const escapeHTML = (value='') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+        function toast(message, type='success') {
+            const host = $('toast-container'); if (!host) return;
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto rounded-xl px-4 py-3 shadow-xl text-sm font-medium text-white ${type==='error'?'bg-rose-600':'bg-slate-900'}`;
+            el.textContent = message; host.appendChild(el); setTimeout(() => el.remove(), 3200);
+        }
+        function refreshIcons(){ if (window.lucide) window.lucide.createIcons(); }
+        function persist(){ try { localStorage.setItem('edugestao-data', JSON.stringify({students:state.allStudents,grades:state.gradeRecords})); } catch(e){} }
+        function loadLocal(){ try { const data=JSON.parse(localStorage.getItem('edugestao-data')||'{}'); state.allStudents=data.students||[]; state.gradeRecords=data.grades||[]; } catch(e){ state.allStudents=[]; state.gradeRecords=[]; } }
+        function makeId(){ return (crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(16).slice(2)}`); }
+        function average(record){ const vals=[record.b1,record.b2,record.b3,record.b4].map(Number).filter(Number.isFinite); return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0; }
+        function showApp(){ $('loading-screen')?.classList.add('hidden'); $('auth-view')?.classList.add('hidden'); $('app-view')?.classList.remove('hidden'); }
+        function showAuth(){ $('loading-screen')?.classList.add('hidden'); $('app-view')?.classList.add('hidden'); $('auth-view')?.classList.remove('hidden'); refreshIcons(); }
+        function setUser(user, profile, demo=false){
+            state.currentUser=user; state.userProfile=profile; state.isDemoMode=demo;
+            $('header-user-name').textContent=profile.name||'Usuário'; $('header-user-email').textContent=profile.email||'';
+            $('header-avatar').textContent=(profile.name||'U').trim().charAt(0).toUpperCase();
+            $('header-role-badge').textContent=profile.role==='teacher'?'Professor':'Aluno';
+            $('header-role-badge').classList.remove('hidden');
+            $('teacher-dashboard').classList.toggle('hidden', profile.role!=='teacher');
+            $('student-dashboard').classList.toggle('hidden', profile.role!=='student');
+            if(profile.role==='teacher'){ $('teacher-welcome-name').textContent=(profile.name||'Docente').split(' ')[0]; renderTeacherTable(); }
+            else { $('student-welcome-name').textContent=(profile.name||'Estudante').split(' ')[0]; $('student-info-email').textContent=profile.email||''; $('student-info-class').textContent=profile.className||'—'; renderStudentDashboard(); }
+            showApp(); refreshIcons();
+        }
+        function seedDemo(){
+            const student={id:'demo-student',name:'Ana Beatriz Silva',email:'aluno@edugestao.com',role:'student',className:'3º Ano A'};
+            state.allStudents=[student];
+            const dates=[]; const start=new Date(today.getFullYear(),today.getMonth(),1);
+            for(let d=new Date(start); d<=today; d.setDate(d.getDate()+1)) if(d.getDay()!==0 && d.getDay()!==6 && d.getDate()%9===0) dates.push(dateKey(d));
+            state.gradeRecords=[
+                {id:'demo-mat',studentId:student.id,studentName:student.name,studentEmail:student.email,className:student.className,subject:'Matemática',b1:8.5,b2:7.8,b3:8.2,b4:0,absences:dates.length,absenceDates:dates},
+                {id:'demo-por',studentId:student.id,studentName:student.name,studentEmail:student.email,className:student.className,subject:'Português',b1:9,b2:8.7,b3:8.4,b4:0,absences:0,absenceDates:[]}
+            ]; persist();
+        }
+
+        // Autenticação e cadastro
+        window.switchAuthTab = function(tab){
+            const login=tab==='login'; $('login-form').classList.toggle('hidden',!login); $('register-form').classList.toggle('hidden',login);
+            $('tab-login').className=`flex-1 py-2.5 text-sm font-semibold rounded-xl transition-all ${login?'bg-white text-brand-700 shadow-sm':'text-slate-600 hover:text-slate-900'}`;
+            $('tab-register').className=`flex-1 py-2.5 text-sm font-semibold rounded-xl transition-all ${!login?'bg-white text-brand-700 shadow-sm':'text-slate-600 hover:text-slate-900'}`;
+        };
+        window.toggleStudentFields = function(){ const role=document.querySelector('input[name="reg-role"]:checked')?.value; $('student-extra-fields').classList.toggle('hidden',role!=='student'); };
+        window.quickDemoLogin = function(role){
+            if(!state.allStudents.length) seedDemo();
+            if(role==='teacher') setUser({uid:'demo-teacher'},{name:'Mariana Costa',email:'professor@edugestao.com',role:'teacher'},true);
+            else setUser({uid:'demo-student'},{name:'Ana Beatriz Silva',email:'aluno@edugestao.com',role:'student',className:'3º Ano A'},true);
+        };
+        window.handleLogin = async function(event){
+            event.preventDefault(); const email=$('login-email').value.trim().toLowerCase(); const password=$('login-password').value;
+            if(email==='professor@edugestao.com' && password==='123456'){ return window.quickDemoLogin('teacher'); }
+            if(email==='aluno@edugestao.com' && password==='123456'){ return window.quickDemoLogin('student'); }
+            if(auth){ try { const cred=await signInWithEmailAndPassword(auth,email,password); const snap=await getDoc(doc(db,'users',cred.user.uid)); if(!snap.exists()) throw new Error('Perfil não encontrado.'); const profile=snap.data(); loadLocal(); setUser(cred.user,profile); return; } catch(e){ toast(e.message||'Não foi possível entrar.','error'); return; } }
+            const local=JSON.parse(localStorage.getItem('edugestao-users')||'[]').find(u=>u.email===email&&u.password===password);
+            if(local){ loadLocal(); setUser({uid:local.id},local); } else toast('E-mail ou senha inválidos. Para testar, use os botões de demonstração.','error');
+        };
+        window.handleRegister = async function(event){
+            event.preventDefault(); const role=document.querySelector('input[name="reg-role"]:checked')?.value||'student';
+            const name=$('reg-name').value.trim(), email=$('reg-email').value.trim().toLowerCase(), password=$('reg-password').value;
+            const profile={id:makeId(),name,email,role,className:role==='student'?$('reg-class').value:'',enrollment:$('reg-enrollment').value.trim()};
+            try {
+                if(auth){ const cred=await createUserWithEmailAndPassword(auth,email,password); await setDoc(doc(db,'users',cred.user.uid),{name,email,role,className:profile.className,enrollment:profile.enrollment}); profile.id=cred.user.uid; setUser(cred.user,profile); }
+                else { const users=JSON.parse(localStorage.getItem('edugestao-users')||'[]'); if(users.some(u=>u.email===email)) return toast('Este e-mail já está cadastrado.','error'); users.push({...profile,password}); localStorage.setItem('edugestao-users',JSON.stringify(users)); loadLocal(); setUser({uid:profile.id},profile); }
+                toast('Cadastro realizado com sucesso!');
+            } catch(e){ toast(e.message||'Erro ao criar cadastro.','error'); }
+        };
+        window.handleLogout = async function(){ try{ if(auth&&!state.isDemoMode) await signOut(auth); }catch(e){} state.currentUser=null;state.userProfile=null;showAuth();window.switchAuthTab('login'); };
+
+        // Painel do professor e lançamentos
+        function populateStudentSelect(){ const select=$('modal-student-select'); select.innerHTML='<option value="">-- Digitar e-mail manualmente --</option>'+state.allStudents.filter(s=>s.role==='student').map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)} — ${escapeHTML(s.email)}</option>`).join(''); }
+        window.openGradeModal = function(recordId=null){
+            $('grade-form').reset(); $('edit-record-id').value=''; state.modalTempAbsenceDates=[]; populateStudentSelect();
+            $('modal-title').textContent=recordId?'Editar Notas e Frequência':'Lançar Notas e Frequência';
+            if(recordId){ const r=state.gradeRecords.find(x=>x.id===recordId); if(!r)return; $('edit-record-id').value=r.id; $('modal-student-name').value=r.studentName; $('modal-student-email').value=r.studentEmail; $('modal-subject').value=r.subject; ['b1','b2','b3','b4'].forEach(k=>$(('modal-'+k)).value=r[k]??''); $('modal-absences').value=r.absences||0; state.modalTempAbsenceDates=[...(r.absenceDates||[])]; }
+            updateDatesHint(); updateModalPreview(); $('grade-modal').classList.remove('hidden'); refreshIcons();
+        };
+        window.closeGradeModal = function(){ $('grade-modal').classList.add('hidden'); };
+        window.onSelectStudentInModal = function(){ const s=state.allStudents.find(x=>x.id===$('modal-student-select').value); if(s){$('modal-student-name').value=s.name;$('modal-student-email').value=s.email;} };
+        window.updateModalPreview = function(){ const vals=['b1','b2','b3','b4'].map(k=>$(('modal-'+k)).value).filter(v=>v!==''&&Number.isFinite(Number(v))).map(Number); const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0; $('modal-avg-preview').textContent=avg.toFixed(1); $('modal-status-preview').textContent=avg>=6?'Aprovado':'Em andamento / Recuperação'; $('modal-status-preview').className=`block text-xs font-semibold mt-0.5 ${avg>=6?'text-emerald-600':'text-amber-600'}`; };
+        function updateDatesHint(){ $('modal-dates-count-hint').textContent=`${state.modalTempAbsenceDates.length} data(s) marcada(s) no calendário`; }
+        window.saveGradeRecord = async function(event){
+            event.preventDefault(); const id=$('edit-record-id').value||makeId(); const selected=state.allStudents.find(s=>s.id===$('modal-student-select').value);
+            const dates=[...new Set(state.modalTempAbsenceDates)].sort(); const record={id,studentId:selected?.id||null,studentName:$('modal-student-name').value.trim(),studentEmail:$('modal-student-email').value.trim().toLowerCase(),className:selected?.className||'',subject:$('modal-subject').value,b1:$('modal-b1').value===''?null:Number($('modal-b1').value),b2:$('modal-b2').value===''?null:Number($('modal-b2').value),b3:$('modal-b3').value===''?null:Number($('modal-b3').value),b4:$('modal-b4').value===''?null:Number($('modal-b4').value),absences:Math.max(Number($('modal-absences').value)||0,dates.length),absenceDates:dates};
+            const index=state.gradeRecords.findIndex(r=>r.id===id); if(index>=0)state.gradeRecords[index]=record;else state.gradeRecords.push(record);
+            persist(); window.closeGradeModal(); renderTeacherTable(); toast('Lançamento salvo com sucesso!');
+        };
+        window.renderTeacherTable = function(){
+            const query=($('teacher-search')?.value||'').toLowerCase(); const subject=$('teacher-subject-filter')?.value||'';
+            const rows=state.gradeRecords.filter(r=>(!query||`${r.studentName} ${r.studentEmail}`.toLowerCase().includes(query))&&(!subject||r.subject===subject));
+            $('teacher-table-body').innerHTML=rows.map(r=>{const avg=average(r);return `<tr><td class="px-5 py-4 font-semibold text-slate-800">${escapeHTML(r.studentName)}<div class="text-xs text-slate-400 font-normal">${escapeHTML(r.studentEmail)}</div></td><td class="px-5 py-4 text-slate-600">${escapeHTML(r.subject)}</td><td class="px-5 py-4 font-semibold">${avg.toFixed(1)}</td><td class="px-5 py-4">${r.absences||0}</td><td class="px-5 py-4 text-right"><button onclick="openGradeModal('${r.id}')" class="text-brand-600 hover:text-brand-800 font-semibold mr-3">Editar</button><button onclick="deleteGradeRecord('${r.id}')" class="text-rose-600 hover:text-rose-800 font-semibold">Excluir</button></td></tr>`}).join('');
+            $('teacher-empty-state').classList.toggle('hidden',rows.length>0); $('stat-total-students').textContent=new Set(state.gradeRecords.map(r=>r.studentEmail)).size;
+        };
+        window.deleteGradeRecord = function(id){ if(!confirm('Deseja excluir este lançamento?'))return; state.gradeRecords=state.gradeRecords.filter(r=>r.id!==id);persist();renderTeacherTable();toast('Lançamento excluído.'); };
+
+        // Painel do aluno
+        function renderStudentDashboard(){
+            const email=(state.userProfile?.email||'').toLowerCase(); const records=state.gradeRecords.filter(r=>r.studentEmail.toLowerCase()===email); const absences=[...new Set(records.flatMap(r=>r.absenceDates||[]))]; const total=records.reduce((sum,r)=>sum+(Number(r.absences)||0),0); const avg=records.length?records.reduce((sum,r)=>sum+average(r),0)/records.length:0;
+            $('student-stat-avg').textContent=avg.toFixed(1); $('student-stat-absences').textContent=total; $('student-stat-subjects').textContent=records.length;
+            const schoolDays=Math.max(1,Math.floor((today-new Date(today.getFullYear(),0,1))/86400000)*5/7); const freq=Math.max(0,100-(total/schoolDays*100)); $('student-stat-freq').textContent=`${freq.toFixed(1)}%`;
+            $('student-overall-status').textContent=avg>=6?'Regular':'Atenção'; $('student-table-body').innerHTML=records.map(r=>`<tr><td class="px-5 py-4 font-semibold text-slate-800">${escapeHTML(r.subject)}</td><td class="px-5 py-4">${r.b1??'—'}</td><td class="px-5 py-4">${r.b2??'—'}</td><td class="px-5 py-4">${r.b3??'—'}</td><td class="px-5 py-4">${r.b4??'—'}</td><td class="px-5 py-4 font-bold">${average(r).toFixed(1)}</td><td class="px-5 py-4">${r.absences||0}</td></tr>`).join(''); $('student-empty-state').classList.toggle('hidden',records.length>0);
+            if(window.Chart&&$('student-grades-chart')){ if(state.studentChart)state.studentChart.destroy(); state.studentChart=new Chart($('student-grades-chart'),{type:'bar',data:{labels:records.map(r=>r.subject),datasets:[{label:'Média',data:records.map(average),backgroundColor:'#6366f1',borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:10}}}}); }
+        }
+
+        // Calendário: dias úteis até hoje são presenças por padrão; datas registradas são faltas.
+        window.openAttendanceCalendarModal = function(recordId=null){
+            const isTeacher=state.userProfile?.role==='teacher'; let records=[];
+            if(recordId) records=state.gradeRecords.filter(r=>r.id===recordId);
+            else if(isTeacher) records=state.gradeRecords;
+            else records=state.gradeRecords.filter(r=>r.studentEmail.toLowerCase()===(state.userProfile?.email||'').toLowerCase());
+            const dates=[...new Set(records.flatMap(r=>r.absenceDates||[]))];
+            state.calendarContext={isOpen:true,mode:isTeacher?'edit':'view',recordId,studentName:isTeacher?(records[0]?.studentName||'Aluno'):(state.userProfile?.name||'Aluno'),subjectName:records.length===1?records[0].subject:'Todas as disciplinas',absenceDates:dates,year:today.getFullYear(),month:today.getMonth()};
+            $('attendance-calendar-modal').classList.remove('hidden'); renderAttendanceCalendar();
+        };
+        window.openCalendarFromTeacherModal = function(){
+            state.calendarContext={isOpen:true,mode:'edit',recordId:$('edit-record-id').value||null,studentName:$('modal-student-name').value||'Aluno',subjectName:$('modal-subject').value||'Disciplina',absenceDates:[...state.modalTempAbsenceDates],year:today.getFullYear(),month:today.getMonth()};
+            $('attendance-calendar-modal').classList.remove('hidden'); renderAttendanceCalendar();
+        };
+        window.closeAttendanceCalendarModal = function(){
+            if(state.calendarContext.mode==='edit' && $('grade-modal') && !$('grade-modal').classList.contains('hidden')){ state.modalTempAbsenceDates=[...state.calendarContext.absenceDates]; $('modal-absences').value=Math.max(Number($('modal-absences').value)||0,state.modalTempAbsenceDates.length); updateDatesHint(); }
+            $('attendance-calendar-modal').classList.add('hidden'); state.calendarContext.isOpen=false;
+        };
+        window.navigateCalendarMonth = function(delta){ const c=state.calendarContext; const d=new Date(c.year,c.month+delta,1); c.year=d.getFullYear();c.month=d.getMonth();renderAttendanceCalendar(); };
+        function renderAttendanceCalendar(){
+            const c=state.calendarContext; if(!c.isOpen)return; $('cal-mode-badge').textContent=c.mode==='edit'?'Edição':'Visualização'; $('cal-subtitle').textContent=`${c.studentName} • ${c.subjectName}`; $('cal-teacher-instruction').classList.toggle('hidden',c.mode!=='edit');
+            $('cal-month-year-title').textContent=`${MONTH_NAMES_PT[c.month]} ${c.year}`;
+            const first=new Date(c.year,c.month,1), days=new Date(c.year,c.month+1,0).getDate(), offset=first.getDay(); let html='';
+            for(let i=0;i<offset;i++) html+='<div class="h-11 sm:h-12"></div>';
+            let present=0,absent=0;
+            for(let day=1;day<=days;day++){
+                const date=new Date(c.year,c.month,day), key=dateKey(date), weekend=date.getDay()===0||date.getDay()===6, future=date>today, isAbsent=c.absenceDates.includes(key), isPresent=!weekend&&!future&&!isAbsent;
+                if(isAbsent)absent++; if(isPresent)present++;
+                let cls='bg-slate-50 text-slate-400 border border-slate-100';
+                if(isAbsent)cls='bg-red-500 text-white border border-red-600 shadow-sm'; else if(isPresent)cls='bg-emerald-500 text-white border border-emerald-600 shadow-sm'; else if(!weekend&&!future)cls='bg-slate-100 text-slate-500 border border-slate-200';
+                const clickable=c.mode==='edit'&&!weekend&&!future;
+                html+=`<button type="button" ${clickable?`onclick="toggleCalendarDate('${key}')"`: 'disabled'} class="h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center text-sm font-bold transition ${cls} ${clickable?'hover:ring-2 hover:ring-brand-400 cursor-pointer':'cursor-default'}" title="${key}${isAbsent?' — Falta':isPresent?' — Presença':weekend?' — Fim de semana':' — Não letivo'}"><span>${day}</span></button>`;
+            }
+            $('cal-days-grid').innerHTML=html; const total=present+absent; $('cal-month-present-count').textContent=present; $('cal-month-absent-count').textContent=absent; $('cal-month-freq-pct').textContent=`${total?Math.round(present/total*100):100}%`; refreshIcons();
+        }
+        window.toggleCalendarDate = function(key){ const c=state.calendarContext; if(c.mode!=='edit')return; const index=c.absenceDates.indexOf(key); if(index>=0)c.absenceDates.splice(index,1);else c.absenceDates.push(key); c.absenceDates.sort(); renderAttendanceCalendar(); };
+
+        // Inicialização
+        loadLocal();
+        if(!state.allStudents.length && !state.gradeRecords.length) seedDemo();
+        if(auth){ onAuthStateChanged(auth,async user=>{ if(user){ try{const snap=await getDoc(doc(db,'users',user.uid)); if(snap.exists()){loadLocal();setUser(user,snap.data());}else showAuth();}catch(e){showAuth();} }else showAuth(); }); }
+        else showAuth();
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('attendance-calendar-modal').classList.contains('hidden'))window.closeAttendanceCalendarModal();else if(!$('grade-modal').classList.contains('hidden'))window.closeGradeModal();}});
+        refreshIcons();
+    </script>
+</body>
+</html>
